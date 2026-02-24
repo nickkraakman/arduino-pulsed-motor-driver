@@ -8,11 +8,12 @@ const io = require("socket.io")(httpServer, {
   },
 })
 httpServer.listen(3000, () => {
-  console.log('Server listening on Port 3000');
+  console.log('Server listening on Port 3000')
 })
 
 const SerialPort = require('serialport')
 const Readline = require('@serialport/parser-readline')
+const { parseSerialData } = require('./parse-serial')
 
 const port = new SerialPort(arduinoPort, {
   baudRate: baudRate,
@@ -38,8 +39,7 @@ port.on('close', function() {
         //process.exit();
         //reconnectArd();  // <<< TODO: Create a function to re-establish connection to Arduino
     }, 9000)
-});
-  
+})
 
 // Parse the raw serial data into a human readable format
 const parser = port.pipe(new Readline({ delimiter: '\r\n' }))
@@ -47,28 +47,11 @@ const parser = port.pipe(new Readline({ delimiter: '\r\n' }))
 parser.on('data', function (data) {
     console.log(data)
 
-    // Transform CSV data string to array
-    let dataArray = data.split(',')
-
-    // Skip the header line
-    if (!dataArray[1])
-    {
+    var dataObject = parseSerialData(data)
+    if (!dataObject) {
         return
     }
 
-    // Map data values to object
-    let dataObject = {
-        rpm: dataArray[0],
-        duty: dataArray[1],
-        pulseTime: dataArray[2],
-        pulseDelay: dataArray[3],
-        period: dataArray[4],
-        pulseDegrees: dataArray[5],
-        voltage: dataArray[6]
-    }
-
-
-    // Send parsed arduino data to HTML file using sockets
     io.sockets.emit('arduino', dataObject)
 })
 

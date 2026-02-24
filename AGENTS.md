@@ -34,4 +34,11 @@ Then open `http://127.0.0.1:8080` in a browser.
 
 ### Lint / Tests
 
-No linter or automated test suite is configured (`npm test` is a placeholder that exits with an error).
+Run from the `serial/` directory:
+
+```
+npm run lint    # ESLint (config in .eslintrc.json)
+npm test        # Jest (tests in __tests__/)
+```
+
+The parsing logic lives in `parse-serial.js` (extracted from `server.js` for testability). Tests cover CSV parsing, Socket.IO integration, and mock data range validation.
